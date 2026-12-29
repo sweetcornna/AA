@@ -1,9 +1,10 @@
 import { lazy, Suspense } from "react";
 import type { ReactNode } from "react";
-import { Navigate, Route, Routes } from "react-router-dom";
+import { Link, Navigate, Route, Routes } from "react-router-dom";
 import { AppShell } from "./components/AppShell";
 import { Centered, Spinner } from "./components/ui";
-import { useAuth } from "./features/auth/AuthProvider";
+import { DeepLinkBridge } from "./features/invitations/DeepLinkBridge";
+import { AuthProvider, useAuth } from "./features/auth/AuthProvider";
 import { supabaseConfigurationError } from "./lib/supabase";
 
 const ActivityPage = lazy(() =>
@@ -48,6 +49,15 @@ const ProfilePage = lazy(() =>
 const shell = (node: ReactNode) => <AppShell>{node}</AppShell>;
 
 export function App() {
+  return (
+    <AuthProvider>
+      {!supabaseConfigurationError && <DeepLinkBridge />}
+      <CloudRoutes />
+    </AuthProvider>
+  );
+}
+
+function CloudRoutes() {
   const { error, loading, session } = useAuth();
 
   if (supabaseConfigurationError) {
@@ -65,8 +75,11 @@ export function App() {
             className="mt-3 text-[13px] leading-relaxed"
             style={{ color: "var(--label2)" }}
           >
-            请安装已正确配置的 AA 版本，或联系发布者重新构建应用。
+            云端服务暂不可用。你仍可在这台设备上记账。
           </p>
+          <Link className="button button-primary mt-4" to="/local">
+            打开本机账本
+          </Link>
         </div>
       </Centered>
     );
