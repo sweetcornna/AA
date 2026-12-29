@@ -1,14 +1,13 @@
 import { QueryClientProvider } from "@tanstack/react-query";
-import { StrictMode } from "react";
+import { lazy, StrictMode, Suspense } from "react";
 import { createRoot } from "react-dom/client";
-import { HashRouter } from "react-router-dom";
-import { App } from "./App";
-import { AuthProvider } from "./features/auth/AuthProvider";
-import { DeepLinkBridge } from "./features/invitations/DeepLinkBridge";
+import { HashRouter, Route, Routes } from "react-router-dom";
 import { queryClient } from "./lib/queryClient";
-import { supabaseConfigurationError } from "./lib/supabase";
 import { isNativeShell } from "./lib/web";
 import "./index.css";
+
+const CloudApp = lazy(() => import("./App").then((m) => ({ default: m.App })));
+const LocalLedger = lazy(() => import("./features/local/LocalLedger"));
 
 // Lets the stylesheet frame the app column in a desktop browser without
 // touching how it renders inside the native shells.
@@ -27,10 +26,18 @@ createRoot(rootEl).render(
     <QueryClientProvider client={queryClient}>
       {/* HashRouter is robust inside Tauri's file:// webview on all platforms. */}
       <HashRouter>
-        {!supabaseConfigurationError && <DeepLinkBridge />}
-        <AuthProvider>
-          <App />
-        </AuthProvider>
+        <Suspense
+          fallback={
+            <p className="p-6" role="status">
+              正在打开账本…
+            </p>
+          }
+        >
+          <Routes>
+            <Route path="/local" element={<LocalLedger />} />
+            <Route path="*" element={<CloudApp />} />
+          </Routes>
+        </Suspense>
       </HashRouter>
     </QueryClientProvider>
   </StrictMode>,

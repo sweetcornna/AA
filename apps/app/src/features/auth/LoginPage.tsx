@@ -261,6 +261,10 @@ export function LoginPage() {
         </Link>
       </div>
 
+      <Link to="/local" className="button button-secondary mt-4 w-full">
+        不注册，使用本机账本
+      </Link>
+
       {error && (
         <p
           role="alert"
