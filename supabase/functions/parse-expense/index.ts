@@ -3,7 +3,7 @@
 // DB rows > LLM_PROVIDER env > Claude default, with the rule-based provider as
 // the no-key / on-error floor so the flow always works. Runs as a Supabase
 // Edge Function (Deno).
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { createClient } from "npm:@supabase/supabase-js@2.110.1";
 import { corsHeaders } from "../_shared/cors.ts";
 import { resolveLLM, ruleProvider } from "../_shared/llm/registry.ts";
 import type { Member, ParseCtx } from "../_shared/llm/types.ts";

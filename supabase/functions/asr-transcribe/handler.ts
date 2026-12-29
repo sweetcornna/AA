@@ -1,4 +1,4 @@
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { createClient } from "npm:@supabase/supabase-js@2.110.1";
 import { corsHeaders } from "../_shared/cors.ts";
 
 export const MAX_AUDIO_BYTES = 8 * 1024 * 1024;
